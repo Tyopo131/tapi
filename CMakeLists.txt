@@ -5,11 +5,16 @@ set(TAPI_SRC
     src/main.cpp
     src/download.cpp
     src/curl_callbacks.cpp
+    src/paths.cpp
+    src/repos.cpp
 )
 set(TAPI_HEADERS
     include/tapi/getenv.hpp
     include/tapi/curl_callbacks.hpp
     include/tapi/download.hpp
+    include/tapi/paths.hpp
+    include/tapi/crash_handler.hpp
+
 )
 include(FetchContent)
 FetchContent_Declare(
