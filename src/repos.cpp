@@ -37,8 +37,12 @@ namespace repos {
                 file >> current_repo;
             } catch (const nlohmann::json::parse_error &) {
                 skip_flag = true;
+            } catch (...) {
+                throw;
             }
             if (skip_flag)
+                continue;
+            if (!(current_repo.contains("url") && current_repo.contains("name")))
                 continue;
             repo_list.push_back(std::move(current_repo));
         }
