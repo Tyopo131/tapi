@@ -4,14 +4,12 @@ project(tapi LANGUAGES C CXX)
 set(TAPI_SRC
     src/main.cpp
     src/download.cpp
-    src/curl_callbacks.cpp
     src/paths.cpp
     src/repos.cpp
     src/update_lists.cpp
 )
 set(TAPI_HEADERS
     include/tapi/getenv.hpp
-    include/tapi/curl_callbacks.hpp
     include/tapi/download.hpp
     include/tapi/paths.hpp
     include/tapi/crash_handler.hpp
@@ -48,3 +46,4 @@ target_link_libraries(tapi PUBLIC
     nlohmann_json::nlohmann_json
     CURL::libcurl
 )
+add_subdirectory(example/download/)

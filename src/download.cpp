@@ -1,34 +1,39 @@
 #include <cstddef>
 #include <curl/curl.h>
 #include <iostream>
-#include <memory>
-#include <tapi/curl_callbacks.hpp>
+#include <tapi/download.hpp>
 #include <tapi/errors.hpp>
 #include <tapi/getenv.hpp>
-#include <vector>
-
-namespace net {
-    CURL* prep_handle(std::string url, std::ostream* stream) {
-        CURL* curl = curl_easy_init();
-        // Grab the file
-        curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
-        curl_easy_setopt(curl, CURLOPT_WRITEDATA, &stream);
-        curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_to_stream);
-        return curl;
-    }
-    CURLcode download(std::string url, std::ostream* stream) {
-        CURL* curl = prep_handle(url, stream);
-        // Grab the file and return the result
-        return curl_easy_perform(curl);
-    }
-    std::vector<CURLcode> download_multi(std::vector<std::unique_ptr<CURL>> downloads,
-                                         std::size_t max_connections) {
-        CURLM* handle = curl_multi_init();
-        for (auto& download : downloads) {
-            curl_multi_add_handle(handle, std::move(download.get()));
-        }
-        curl_multi_setopt(handle, CURLMOPT_MAX_TOTAL_CONNECTIONS, max_connections);
-        int running;
-        curl_multi_perform(handle, &running);
-    }
+std::size_t net::callbacks::write_to_stream(const char* ptr,
+                                            std::size_t size,
+                                            std::size_t nmemb,
+                                            void* userdata) {
+    std::ostream* stream = static_cast<std::ostream*>(userdata);
+    size_t total = size * nmemb;
+    stream->write(ptr, total);
+    return total;
+}
+net::MultiDownload::MultiDownload() {
+    share = curl_share_init();
+    curl = curl_multi_init();
+}
+net::MultiDownload::~MultiDownload() {
+    curl_share_cleanup(share);
+    curl_multi_cleanup(curl);
+}
+CURLcode net::download(std::string url, std::ostream* stream) {
+    CURL* curl = prep_handle(url, stream);
+    // Grab the file
+    CURLcode code = curl_easy_perform(curl);
+    curl_easy_cleanup(curl);
+    // Return the result
+    return code;
+}
+[[nodiscard]] CURL* net::prep_handle(std::string url, std::ostream* stream) {
+    CURL* curl = curl_easy_init();
+    // Grab the file
+    curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, stream);
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, callbacks::write_to_stream);
+    return curl;
 }

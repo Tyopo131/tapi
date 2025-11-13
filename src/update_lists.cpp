@@ -7,5 +7,5 @@
 
 std::vector<Error<std::error_code>> update_lists(std::filesystem::path repos = paths::repo_configs,
                                                  std::filesystem::path lists = paths::package_lists) {
-    return std::vector<std::error_code>();
+    // return std::vector<std::error_code>();
 }

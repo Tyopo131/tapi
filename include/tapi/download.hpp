@@ -1,22 +1,49 @@
-#include "tapi/errors.hpp"
+#pragma once
+#include <cstddef>
 #include <curl/curl.h>
 #include <iostream>
-#include <shared_mutex>
-#include <string>
-#include <utility>
+#include <queue>
+#include <tapi/errors.hpp>
+#include <tapi/getenv.hpp>
 #include <vector>
 
 namespace net {
-    typedef CURL* Operation;
-    class MultiOperation {
+    namespace callbacks {
+        std::size_t write_to_stream(const char* ptr,
+                                    std::size_t size,
+                                    std::size_t nmemb,
+                                    void* userdata);
+    }
+    class MultiDownload {
+    protected:
+        class Complete {
+            std::string_view url;
+            std::optional<std::vector<std::byte>> data;
+            CURLcode result;
+        };
+        CURLM* curl;
+        CURLSH* share;
+        std::queue<Complete> completed;
+
     public:
-        std::vector<std::pair<CURLcode, std::string_view>> status_list;
-        std::vector<Operation> operations;
-        // Will add member functions once I know what in the world i'm doing
-    private:
-        mutable std::shared_mutex mutex;
+        template<typename OptionType>
+        void setOpt(CURLoption, OptionType);
+        void update();
+        void update_until_all_done();
+        /* Maybe we'll do this
+        static std::expected<
+            std::vector<Error<CURLcode, std::string, CURL*>>, // Expected outcome
+            Error<CURLMcode>> // Unexpected outcome
+        // Perform an immediate operation.
+        operator()() {
+        }
+        */
+        MultiDownload();
+        ~MultiDownload();
+        MultiDownload(const MultiDownload&) = delete;
+        MultiDownload& operator=(const MultiDownload&) = delete;
     };
 
-    CURL* prep_handle(std::string url, std::ostream* stream);
+    [[nodiscard]] CURL* prep_handle(std::string url, std::ostream* stream);
     CURLcode download(std::string url, std::ostream* stream);
 }
