@@ -16,6 +16,7 @@ std::size_t net::callbacks::write_to_stream(const char* ptr,
 net::MultiDownload::MultiDownload() {
     share = curl_share_init();
     curl = curl_multi_init();
+    _running = 0;
 }
 net::MultiDownload::~MultiDownload() {
     curl_share_cleanup(share);

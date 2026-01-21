@@ -23,6 +23,7 @@ namespace net {
         };
         CURLM* curl;
         CURLSH* share;
+        int _running;
         std::queue<Complete> completed;
 
     public:
