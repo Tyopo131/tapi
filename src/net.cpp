@@ -22,6 +22,9 @@ net::MultiDownload::~MultiDownload() {
     curl_share_cleanup(share);
     curl_multi_cleanup(curl);
 }
+int net::MultiDownload::running() {
+    return _running;
+}
 CURLcode net::download(std::string url, std::ostream* stream) {
     CURL* curl = prep_handle(url, stream);
     // Grab the file

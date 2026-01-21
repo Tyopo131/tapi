@@ -41,6 +41,7 @@ namespace net {
         */
         MultiDownload();
         ~MultiDownload();
+        int running();
         MultiDownload(const MultiDownload&) = delete;
         MultiDownload& operator=(const MultiDownload&) = delete;
     };
