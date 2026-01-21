@@ -22,6 +22,9 @@ net::MultiDownload::~MultiDownload() {
     curl_share_cleanup(share);
     curl_multi_cleanup(curl);
 }
+void net::MultiDownload::update() {
+    curl_multi_perform(curl, &_running);
+}
 int net::MultiDownload::running() {
     return _running;
 }
