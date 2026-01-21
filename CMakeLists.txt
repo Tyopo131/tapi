@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 4.0)
 project(tapi LANGUAGES C CXX)
 set(TAPI_SRC
     src/main.cpp
-    src/download.cpp
+    src/net.cpp
     src/paths.cpp
     src/repos.cpp
     src/update_lists.cpp
