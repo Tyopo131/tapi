@@ -1,8 +1,10 @@
 #pragma once
+#include <chrono>
 #include <cstddef>
 #include <curl/curl.h>
 #include <iostream>
 #include <queue>
+#include <span>
 #include <tapi/errors.hpp>
 #include <tapi/getenv.hpp>
 #include <vector>
@@ -31,6 +33,10 @@ namespace net {
         void setOpt(CURLoption, OptionType);
         void update();
         void update_until_all_done();
+        CURLMcode wait(std::chrono::milliseconds timeout = std::chrono::milliseconds(500),
+                       std::span<curl_waitfd> extra_file_descriptors = {},
+                       int* numfds = nullptr);
+        void add_handle(CURL* handle);
         /* Maybe we'll do this
         static std::expected<
             std::vector<Error<CURLcode, std::string, CURL*>>, // Expected outcome

@@ -1,6 +1,8 @@
+#include <chrono>
 #include <cstddef>
 #include <curl/curl.h>
 #include <iostream>
+#include <span>
 #include <tapi/download.hpp>
 #include <tapi/errors.hpp>
 #include <tapi/getenv.hpp>
@@ -22,6 +24,20 @@ net::MultiDownload::~MultiDownload() {
     curl_share_cleanup(share);
     curl_multi_cleanup(curl);
 }
+void net::MultiDownload::add_handle(CURL* handle) {
+    curl_multi_add_handle(curl, handle);
+}
+CURLMcode net::MultiDownload::wait(std::chrono::milliseconds timeout,
+                                   std::span<curl_waitfd> extra_file_descriptors,
+                                   int* numfds) {
+    return curl_multi_poll(curl,                          // Our handle
+                           extra_file_descriptors.data(), // Extra file descriptors as a C array
+                           extra_file_descriptors.size(), // Provide size of C array
+                           timeout.count(),               // Timeout in milliseconds
+                           numfds // Number of file descriptors awake after (who even uses this?)
+    );
+}
+
 void net::MultiDownload::update() {
     curl_multi_perform(curl, &_running);
 }
