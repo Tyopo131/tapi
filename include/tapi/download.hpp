@@ -30,7 +30,7 @@ namespace net {
 
     public:
         template<typename OptionType>
-        void setOpt(CURLoption, OptionType);
+        CURLMcode setOpt(CURLoption, OptionType);
         CURLMcode update();
         void update_until_all_done();
         CURLMcode wait(std::chrono::milliseconds timeout = std::chrono::milliseconds(500),

@@ -24,6 +24,10 @@ net::MultiDownload::~MultiDownload() {
     curl_share_cleanup(share);
     curl_multi_cleanup(curl);
 }
+template<typename OptionType>
+CURLMcode net::MultiDownload::setOpt(CURLoption option, OptionType value) {
+    return curl_multi_setopt(curl, option, value);
+}
 CURLMcode net::MultiDownload::add_handle(CURL* handle) {
     return curl_multi_add_handle(curl, handle);
 }
