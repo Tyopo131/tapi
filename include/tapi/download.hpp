@@ -19,7 +19,7 @@ namespace net {
     class MultiDownload {
     protected:
         class Complete {
-            std::string_view url;
+            std::string url;
             std::optional<std::vector<std::byte>> data;
             CURLcode result;
         };
