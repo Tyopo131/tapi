@@ -24,8 +24,8 @@ net::MultiDownload::~MultiDownload() {
     curl_share_cleanup(share);
     curl_multi_cleanup(curl);
 }
-void net::MultiDownload::add_handle(CURL* handle) {
-    curl_multi_add_handle(curl, handle);
+CURLMcode net::MultiDownload::add_handle(CURL* handle) {
+    return curl_multi_add_handle(curl, handle);
 }
 CURLMcode net::MultiDownload::wait(std::chrono::milliseconds timeout,
                                    std::span<curl_waitfd> extra_file_descriptors,
@@ -38,8 +38,8 @@ CURLMcode net::MultiDownload::wait(std::chrono::milliseconds timeout,
     );
 }
 
-void net::MultiDownload::update() {
-    curl_multi_perform(curl, &_running);
+CURLMcode net::MultiDownload::update() {
+    return curl_multi_perform(curl, &_running);
 }
 int net::MultiDownload::running() {
     return _running;
