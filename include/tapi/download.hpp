@@ -18,15 +18,19 @@ namespace net {
     }
     class MultiDownload {
     protected:
-        class Complete {
-            std::string url;
-            std::optional<std::vector<std::byte>> data;
-            CURLcode result;
+        class Download {
+            CURL* handle;
+            Download();
+            Download(Download&& other);
+            Download(const Download& other) = delete;
+            Download& operator=(const Download& other) = delete;
+            Download& operator=(Download&& other);
+            ~Download();
         };
         CURLM* curl;
         CURLSH* share;
         int _running;
-        std::queue<Complete> completed;
+        std::queue<Download> completed;
 
     public:
         template<typename OptionType>
@@ -36,7 +40,7 @@ namespace net {
         CURLMcode wait(std::chrono::milliseconds timeout = std::chrono::milliseconds(500),
                        std::span<curl_waitfd> extra_file_descriptors = {},
                        int* numfds = nullptr);
-        CURLMcode add_handle(CURL* handle);
+        CURLMcode add_handle(Download&& handle);
         /* Maybe we'll do this
         static std::expected<
             std::vector<Error<CURLcode, std::string, CURL*>>, // Expected outcome

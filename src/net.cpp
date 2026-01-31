@@ -28,8 +28,8 @@ template<typename OptionType>
 CURLMcode net::MultiDownload::setOpt(CURLoption option, OptionType value) {
     return curl_multi_setopt(curl, option, value);
 }
-CURLMcode net::MultiDownload::add_handle(CURL* handle) {
-    return curl_multi_add_handle(curl, handle);
+CURLMcode net::MultiDownload::add_handle(Download&& handle) {
+    return CURLMcode();
 }
 CURLMcode net::MultiDownload::wait(std::chrono::milliseconds timeout,
                                    std::span<curl_waitfd> extra_file_descriptors,
@@ -64,3 +64,4 @@ CURLcode net::download(std::string url, std::ostream* stream) {
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, callbacks::write_to_stream);
     return curl;
 }
+net::MultiDownload::Download::Download() {}
